@@ -1,0 +1,18 @@
+/* .bg-styling {
+  position: relative;
+  background-color: #1e1713;
+  backdrop-filter: blur(8px);
+}
+
+.bg-styling::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 50%, rgba(0,0,0,0.6) 100%);
+  z-index: 1;
+} */
+
+.bg-styling {
+  background-color: #1e1713; /* muted warm dark */
+}
