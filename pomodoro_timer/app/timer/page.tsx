@@ -6,38 +6,51 @@ import Image from "next/image";
 import "./timer.css";
 
 export default function Page() {
-  const [showSettings, setShowSettings] = useState(true);
+  const [showConfigSettings, setShowConfigSettings] = useState(true);
   const [sessionStarted, setSessionStarted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [videoLoaded, setVideoLoaded] = useState(false);
 
-  const [workMinutes, setWorkMinutes] = useState<number | null>(25);
-  const [breakMinutes, setBreakMinutes] = useState<number | null>(5);
+  const [workMinutes, setWorkMinutes] = useState<number>(25);
+  const [breakMinutes, setBreakMinutes] = useState<number>(5);
+
+  const [tempWork, setTempWork] = useState<number>(25);
+  const [tempBreak, setTempBreak] = useState<number>(5);
 
   const bgVideoRef = useRef<HTMLVideoElement>(null);
   const mainVideoRef = useRef<HTMLVideoElement>(null);
 
+  const openSettings = () => {
+    setTempWork(workMinutes);
+    setTempBreak(breakMinutes);
+    setShowConfigSettings(true);
+  };
+
   const startSession = () => {
-    setShowSettings(false);
+    // convert temp values
+    setWorkMinutes(tempWork);
+    setBreakMinutes(tempBreak);
+
+    setShowConfigSettings(false);
 
     setTimeout(() => {
       setSessionStarted(true);
+
       bgVideoRef.current?.play();
       mainVideoRef.current?.play();
     }, 300);
   };
 
-  const togglePlayPause = () => {
-    const newPaused = !isPaused;
-    setIsPaused(newPaused);
+  const saveSettings = () => {
+    setWorkMinutes(tempWork);
+    setBreakMinutes(tempBreak);
+    setShowConfigSettings(false);
+  };
 
-    if (newPaused) {
-      bgVideoRef.current?.pause();
-      mainVideoRef.current?.pause();
-    } else {
-      bgVideoRef.current?.play();
-      mainVideoRef.current?.play();
-    }
+  const cancelSettings = () => {
+    setTempWork(workMinutes);
+    setTempBreak(breakMinutes);
+    setShowConfigSettings(false);
   };
 
   return (
@@ -74,9 +87,41 @@ export default function Page() {
           playsInline
           preload="auto"
           loop
+          onLoadedData={() => setVideoLoaded(true)}
           className="max-h-full object-contain"
         />
       </div>
+
+      <div className="absolute top-5 left-5 flex items-center gap-4 z-60">
+
+        <button
+          onClick={() => window.location.href = "/"}
+          className="hover:opacity-80 transition"
+        >
+          <Image
+            src="/home.svg"
+            alt="Home"
+            width={32}
+            height={32}
+            className=""
+          />
+        </button>
+
+        <button
+          onClick={openSettings}
+          className="hover:opacity-80 transition"
+        >
+          <Image
+            src="/settings.svg"
+            alt="Settings"
+            width={32}
+            height={32}
+            className=""
+          />
+        </button>
+
+      </div>
+
 
       {sessionStarted && videoLoaded && (
         <div className="absolute inset-0 flex items-center justify-center z-20">
@@ -88,15 +133,8 @@ export default function Page() {
             onTogglePause={() => {
               setIsPaused((prev) => {
                 const next = !prev;
-
-                if (next) {
-                  bgVideoRef.current?.pause();
-                  mainVideoRef.current?.pause();
-                } else {
-                  bgVideoRef.current?.play();
-                  mainVideoRef.current?.play();
-                }
-
+                next ? bgVideoRef.current?.pause() : bgVideoRef.current?.play();
+                next ? mainVideoRef.current?.pause() : mainVideoRef.current?.play();
                 return next;
               });
             }}
@@ -109,71 +147,71 @@ export default function Page() {
         </div>
       )}
 
-      {showSettings && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-black/60 backdrop-blur-lg text-white p-6">
+      {showConfigSettings && (
+        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
 
-          <h1 className="text-4xl font-semibold mb-6">Timer Settings</h1>
+          <div className="bg-black/70 p-8 rounded-2xl border border-white/20 w-96 text-white shadow-xl">
 
-          <div className="space-y-4 text-lg">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-semibold">Timer Settings</h2>
+              <button
+                className="text-3xl hover:opacity-70"
+                onClick={cancelSettings}
+              >
+                <Image
+                  src="/cancel.svg"
+                  alt="Close"
+                  width={20}
+                  height={20}
+                />
 
-            <div className="flex flex-col items-center">
-              <label>Work Duration (minutes)</label>
-              <input
-                type="number"
-                value={workMinutes === null ? "" : workMinutes}
-                onChange={(e) => {
-                  const value = e.target.value;
-
-                  if (value === "") {
-                    setWorkMinutes(null);
-                    return;
-                  }
-
-                  setWorkMinutes(Number(value));
-                }}
-                onBlur={() => {
-                  if (workMinutes === null) {
-                    setWorkMinutes(0);
-                  }
-                }}
-                className="text-white p-2 rounded mt-1 bg-white/10 border border-white/40 focus:border-white/80 focus:outline-none transition"
-
-              />
+              </button>
             </div>
 
-            <div className="flex flex-col items-center">
-              <label>Break Duration (minutes)</label>
-              <input
-                type="number"
-                value={breakMinutes === null ? "" : breakMinutes}
-                onChange={(e) => {
-                  const value = e.target.value;
+            <div className="space-y-6">
 
-                  if (value === "") {
-                    setBreakMinutes(null);
-                    return;
-                  }
+              <div>
+                <p className="opacity-90 mb-1">Work Duration (minutes)</p>
+                <input
+                  type="number"
+                  value={tempWork}
+                  onChange={(e) => setTempWork(Number(e.target.value))}
+                  className="w-full bg-white/15 text-white px-3 py-2 rounded focus:outline-none border border-white/20"
+                />
+              </div>
 
-                  setBreakMinutes(Number(value));
-                }}
-                onBlur={() => {
-                  if (breakMinutes === null) {
-                    setBreakMinutes(0);
-                  }
-                }} className="text-white p-2 rounded mt-1 bg-white/10 border border-white/40 focus:border-white/80 focus:outline-none transition"
+              <div>
+                <p className="opacity-90 mb-1">Break Duration (minutes)</p>
+                <input
+                  type="number"
+                  value={tempBreak}
+                  onChange={(e) => setTempBreak(Number(e.target.value))}
+                  className="w-full bg-white/15 text-white px-3 py-2 rounded focus:outline-none border border-white/20"
+                />
+              </div>
 
-              />
+              {!sessionStarted ? (
+                <button
+                  onClick={startSession}
+                  className="w-full mt-4 py-3 bg-white/20 hover:bg-white/30 rounded-lg text-xl"
+                >
+                  Start Session
+                </button>
+              ) : (
+                <button
+                  onClick={saveSettings}
+                  className="w-full mt-4 py-3 bg-white/20 hover:bg-white/30 rounded-lg text-xl"
+                >
+                  Save
+                </button>
+              )}
+
             </div>
 
-            <button
-              onClick={startSession}
-              className="mt-6 px-6 py-3 bg-white/20 rounded-lg hover:bg-white/30 backdrop-blur-md text-xl"
-            >
-              Start
-            </button>
           </div>
         </div>
       )}
+
     </div>
   );
 }
